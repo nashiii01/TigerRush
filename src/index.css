@@ -1,0 +1,178 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: #050a08;
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+}
+
+.font-display {
+  font-family: 'Chakra Petch', system-ui, sans-serif;
+}
+
+.font-comic {
+  font-family: 'Bangers', 'Chakra Petch', cursive;
+  letter-spacing: 0.05em;
+}
+
+.font-comic-body {
+  font-family: 'Comic Neue', 'Inter', sans-serif;
+}
+
+/* Tactical glass panel */
+.tac-panel {
+  background: linear-gradient(155deg, rgba(12, 22, 18, 0.88), rgba(7, 13, 11, 0.82));
+  border: 1px solid rgba(198, 240, 40, 0.22);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+}
+
+.tac-btn {
+  transition: all 0.16s ease;
+}
+.tac-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 0 18px rgba(198, 240, 40, 0.32);
+}
+.tac-btn:active:not(:disabled) {
+  transform: translateY(0px) scale(0.98);
+}
+
+/* Comic book halftone overlay */
+.comic-halftone {
+  background-image: radial-gradient(rgba(0, 0, 0, 0.22) 1px, transparent 1px);
+  background-size: 6px 6px;
+}
+
+.comic-paper-frame {
+  background: #f5ebd1;
+  box-shadow:
+    0 24px 70px rgba(0, 0, 0, 0.8),
+    inset 0 0 40px rgba(139, 98, 42, 0.22);
+}
+
+.comic-panel-border {
+  border: 4px solid #141414;
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.72);
+}
+
+.comic-caption {
+  background: linear-gradient(180deg, #fff5c9 0%, #f5df8c 100%);
+  border: 3px solid #141414;
+  box-shadow: 4px 4px 0 #141414;
+  color: #141414;
+}
+
+.comic-speech {
+  background: #ffffff;
+  border: 3px solid #141414;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.55);
+  color: #121212;
+}
+
+.title-brush {
+  background: linear-gradient(90deg, #c6f028 0%, #b5e41d 100%);
+  clip-path: polygon(2% 8%, 99% 0%, 98% 92%, 0% 100%);
+}
+
+@keyframes pageFlipInRight {
+  0% {
+    opacity: 0;
+    transform: perspective(1400px) rotateY(-18deg) scale(0.97) translateX(28px);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1400px) rotateY(0deg) scale(1) translateX(0px);
+  }
+}
+
+@keyframes pageFlipInLeft {
+  0% {
+    opacity: 0;
+    transform: perspective(1400px) rotateY(18deg) scale(0.97) translateX(-28px);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1400px) rotateY(0deg) scale(1) translateX(0px);
+  }
+}
+
+@keyframes panelPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.94) translateY(12px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes subtleFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes pulseRing {
+  0% { transform: scale(0.85); opacity: 0.9; }
+  100% { transform: scale(1.35); opacity: 0; }
+}
+
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(198, 240, 40, 0.55); }
+  50% { box-shadow: 0 0 22px 4px rgba(198, 240, 40, 0.8); }
+}
+
+@keyframes fadeInUp {
+  0% { opacity: 0; transform: translateY(14px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes sfxBurst {
+  0% { opacity: 0; transform: scale(0.4) rotate(-14deg); }
+  45% { opacity: 1; transform: scale(1.12) rotate(-6deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-8deg); }
+}
+
+.anim-page-next {
+  animation: pageFlipInRight 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.anim-page-prev {
+  animation: pageFlipInLeft 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.anim-panel-pop {
+  animation: panelPop 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.anim-sfx {
+  animation: sfxBurst 0.55s cubic-bezier(0.18, 1.35, 0.32, 1) 0.18s both;
+}
+
+.anim-float {
+  animation: subtleFloat 3.6s ease-in-out infinite;
+}
+
+.anim-pulse-glow {
+  animation: pulseGlow 1.6s ease-in-out infinite;
+}
+
+.anim-fade-up {
+  animation: fadeInUp 0.4s ease-out both;
+}
+
+.tutorial-highlight {
+  box-shadow: 0 0 0 2px #c6f028, 0 0 26px rgba(198, 240, 40, 0.78) !important;
+  animation: pulseGlow 1.2s ease-in-out infinite;
+}
