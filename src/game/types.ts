@@ -35,6 +35,12 @@ export type LossReason =
 
 export type GraphicsQuality = 'low' | 'medium' | 'high';
 
+export type TigerVariant = 'bengal' | 'white';
+
+export type TimeOfDay = 'night' | 'evening' | 'day';
+
+export type Season = 'summer' | 'spring' | 'autumn' | 'rainy';
+
 export interface MazeNode {
   id: string;
   x: number;
@@ -99,6 +105,9 @@ export interface GameSettings {
   graphics: GraphicsQuality;
   showTutorial: boolean;
   cameraFollow: boolean;
+  tigerVariant: TigerVariant;
+  timeOfDay: TimeOfDay;
+  season: Season;
 }
 
 export interface LeaderboardEntry {

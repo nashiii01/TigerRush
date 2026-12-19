@@ -1,18 +1,26 @@
 import * as THREE from 'three';
 
-// Procedural Bengal tiger fur canvas texture with natural organic black stripes
-export function createTigerFurTexture(): THREE.CanvasTexture {
+import type { Season, TigerVariant } from '../../game/types';
+
+// Procedural Bengal (orange-black) OR Royal White (white-black) tiger fur texture
+export function createTigerFurTexture(variant: TigerVariant = 'bengal'): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 512;
   const ctx = canvas.getContext('2d')!;
 
-  // Rich Bengal amber-orange gradient
   const grad = ctx.createLinearGradient(0, 0, 0, 512);
-  grad.addColorStop(0, '#c76114');
-  grad.addColorStop(0.45, '#e87f24');
-  grad.addColorStop(0.8, '#f09c3e');
-  grad.addColorStop(1, '#f4e6d0');
+  if (variant === 'white') {
+    grad.addColorStop(0, '#cfd8e3');
+    grad.addColorStop(0.42, '#eef3f8');
+    grad.addColorStop(0.8, '#f8fafc');
+    grad.addColorStop(1, '#ffffff');
+  } else {
+    grad.addColorStop(0, '#c76114');
+    grad.addColorStop(0.45, '#e87f24');
+    grad.addColorStop(0.8, '#f09c3e');
+    grad.addColorStop(1, '#f4e6d0');
+  }
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 512, 512);
 
@@ -20,12 +28,19 @@ export function createTigerFurTexture(): THREE.CanvasTexture {
   for (let i = 0; i < 4500; i++) {
     const x = Math.random() * 512;
     const y = Math.random() * 512;
-    ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,220,170,0.08)' : 'rgba(60,25,5,0.08)';
+    ctx.fillStyle =
+      variant === 'white'
+        ? Math.random() > 0.5
+          ? 'rgba(255,255,255,0.16)'
+          : 'rgba(120,135,155,0.10)'
+        : Math.random() > 0.5
+        ? 'rgba(255,220,170,0.08)'
+        : 'rgba(60,25,5,0.08)';
     ctx.fillRect(x, y, 2, 6);
   }
 
   // Natural jagged dark stripes
-  ctx.fillStyle = '#19130f';
+  ctx.fillStyle = variant === 'white' ? '#1c2128' : '#19130f';
   const stripePositions = [28, 72, 118, 162, 208, 255, 298, 344, 392, 440, 484];
   stripePositions.forEach((bx, idx) => {
     ctx.beginPath();
@@ -60,14 +75,23 @@ export function createTigerFurTexture(): THREE.CanvasTexture {
   return tex;
 }
 
-// Forest floor dappled texture
-export function createForestGroundTexture(): THREE.CanvasTexture {
+// Seasonal forest floor dappled texture
+export function createForestGroundTexture(season: Season = 'summer'): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 512;
   const ctx = canvas.getContext('2d')!;
 
-  ctx.fillStyle = '#1f3322';
+  const palette =
+    season === 'spring'
+      ? { base: '#284a2a', a: 'rgba(74, 145, 72, 0.36)', b: 'rgba(24, 52, 28, 0.34)', c: 'rgba(130, 180, 90, 0.25)' }
+      : season === 'autumn'
+      ? { base: '#3d3420', a: 'rgba(148, 86, 36, 0.38)', b: 'rgba(92, 52, 22, 0.35)', c: 'rgba(186, 126, 46, 0.28)' }
+      : season === 'rainy'
+      ? { base: '#1a2d28', a: 'rgba(34, 66, 60, 0.4)', b: 'rgba(14, 26, 26, 0.45)', c: 'rgba(66, 102, 108, 0.22)' }
+      : { base: '#253f24', a: 'rgba(58, 104, 48, 0.36)', b: 'rgba(22, 42, 24, 0.38)', c: 'rgba(98, 92, 42, 0.22)' };
+
+  ctx.fillStyle = palette.base;
   ctx.fillRect(0, 0, 512, 512);
 
   for (let i = 0; i < 650; i++) {
@@ -75,18 +99,25 @@ export function createForestGroundTexture(): THREE.CanvasTexture {
     const y = Math.random() * 512;
     const r = 6 + Math.random() * 24;
     ctx.fillStyle =
-      Math.random() > 0.55
-        ? 'rgba(46, 78, 44, 0.35)'
-        : Math.random() > 0.3
-        ? 'rgba(20, 36, 22, 0.4)'
-        : 'rgba(66, 56, 34, 0.2)';
+      Math.random() > 0.55 ? palette.a : Math.random() > 0.3 ? palette.b : palette.c;
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fill();
   }
 
   for (let i = 0; i < 2400; i++) {
-    ctx.fillStyle = Math.random() > 0.5 ? 'rgba(92, 132, 68, 0.22)' : 'rgba(15, 25, 16, 0.22)';
+    ctx.fillStyle =
+      season === 'autumn'
+        ? Math.random() > 0.5
+          ? 'rgba(220, 130, 50, 0.24)'
+          : 'rgba(140, 48, 28, 0.2)'
+        : season === 'spring'
+        ? Math.random() > 0.5
+          ? 'rgba(140, 210, 110, 0.25)'
+          : 'rgba(244, 143, 177, 0.16)'
+        : Math.random() > 0.5
+        ? 'rgba(92, 132, 68, 0.22)'
+        : 'rgba(15, 25, 16, 0.22)';
     ctx.fillRect(Math.random() * 512, Math.random() * 512, 2, 3);
   }
 

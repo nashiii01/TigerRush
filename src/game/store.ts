@@ -3,6 +3,7 @@ import { gameAudio } from './audio';
 import { loadLeaderboard, saveWinningRun } from './leaderboard';
 import {
   INITIAL_TRAFFIC,
+  MAX_TOOL_USES,
   MAZE_NODES,
   MISSION_DURATION,
   START_SCORE,
@@ -234,7 +235,7 @@ function computeGuidance(
 
   if (activeTool === 'barricade') {
     return {
-      stepLabel: 'PLACE BARRICADE (-60)',
+      stepLabel: 'PLACE BARRICADE (-60 · 3 MAX)',
       text: 'Click a yellow BLOCK HERE (+40) ring to stop Raja from wasting time!',
       recommendedTool: 'barricade',
       showCrossButton: false,
@@ -242,7 +243,7 @@ function computeGuidance(
   }
   if (activeTool === 'mist') {
     return {
-      stepLabel: 'PLACE MIST (-40)',
+      stepLabel: 'PLACE MIST (-40 · 3 MAX)',
       text: 'Click any safe path fork to calm & guide Raja with cool mist.',
       recommendedTool: 'mist',
       showCrossButton: false,
@@ -250,7 +251,7 @@ function computeGuidance(
   }
   if (activeTool === 'sound') {
     return {
-      stepLabel: 'PLACE SOUND (-50)',
+      stepLabel: 'PLACE SOUND (-50 · 3 MAX)',
       text: 'Click a safe lane away from people to distract Raja!',
       recommendedTool: 'sound',
       showCrossButton: false,
@@ -446,6 +447,25 @@ export interface GameStore {
 let alertSeq = 1;
 let toolSeq = 1;
 
+const SETTINGS_STORAGE_KEY = 'tiger-rush-env-settings-v1';
+
+function loadSavedEnvSettings(): Pick<GameSettings, 'tigerVariant' | 'timeOfDay' | 'season'> {
+  try {
+    const raw = typeof window !== 'undefined' ? window.localStorage.getItem(SETTINGS_STORAGE_KEY) : null;
+    if (!raw) return { tigerVariant: 'bengal', timeOfDay: 'night', season: 'summer' };
+    const parsed = JSON.parse(raw);
+    return {
+      tigerVariant: parsed.tigerVariant === 'white' ? 'white' : 'bengal',
+      timeOfDay: ['night', 'evening', 'day'].includes(parsed.timeOfDay) ? parsed.timeOfDay : 'night',
+      season: ['summer', 'spring', 'autumn', 'rainy'].includes(parsed.season) ? parsed.season : 'summer',
+    };
+  } catch {
+    return { tigerVariant: 'bengal', timeOfDay: 'night', season: 'summer' };
+  }
+}
+
+const initialEnv = loadSavedEnvSettings();
+
 export const useGameStore = create<GameStore>((set, get) => ({
   screen: 'home',
   modal: 'none',
@@ -462,6 +482,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
     graphics: 'high',
     showTutorial: true,
     cameraFollow: true,
+    ...initialEnv,
   },
 
   elapsed: 0,
@@ -513,7 +534,23 @@ export const useGameStore = create<GameStore>((set, get) => ({
     set({ modal });
   },
 
-  updateSettings: (partial) => set((s) => ({ settings: { ...s.settings, ...partial } })),
+  updateSettings: (partial) =>
+    set((s) => {
+      const next = { ...s.settings, ...partial };
+      try {
+        window.localStorage.setItem(
+          SETTINGS_STORAGE_KEY,
+          JSON.stringify({
+            tigerVariant: next.tigerVariant,
+            timeOfDay: next.timeOfDay,
+            season: next.season,
+          })
+        );
+      } catch {
+        // ignore storage errors
+      }
+      return { settings: next };
+    }),
 
   updateAudioSettings: (partial) => {
     const nextAudio = { ...get().settings.audio, ...partial };
@@ -593,7 +630,21 @@ export const useGameStore = create<GameStore>((set, get) => ({
   },
 
   setActiveTool: (tool) => {
+    const st = get();
     gameAudio.unlock();
+    if (tool !== 'none') {
+      const used =
+        tool === 'barricade'
+          ? st.barricadesPlaced
+          : tool === 'mist'
+          ? st.mistPlaced
+          : st.soundsPlaced;
+      if (used >= MAX_TOOL_USES) {
+        gameAudio.playAlert();
+        st.pushAlert(`No ${tool.toUpperCase()} charges left (${MAX_TOOL_USES}/${MAX_TOOL_USES} used)!`, 'warn', 2.4);
+        return;
+      }
+    }
     gameAudio.playClick();
     set((s) => ({ activeTool: s.activeTool === tool ? 'none' : tool }));
   },
@@ -624,6 +675,19 @@ export const useGameStore = create<GameStore>((set, get) => ({
     }
 
     const toolType = st.activeTool;
+    const usedSoFar =
+      toolType === 'barricade'
+        ? st.barricadesPlaced
+        : toolType === 'mist'
+        ? st.mistPlaced
+        : st.soundsPlaced;
+    if (usedSoFar >= MAX_TOOL_USES) {
+      gameAudio.playAlert();
+      st.pushAlert(`All ${MAX_TOOL_USES} ${toolType.toUpperCase()} charges have been used!`, 'warn', 2.4);
+      set({ activeTool: 'none' });
+      return;
+    }
+
     const rawCost = TOOL_COSTS[toolType];
     const actualCost = Math.min(st.score, rawCost);
     const nodeId = findNearestNodeId(x, z, 8.0);

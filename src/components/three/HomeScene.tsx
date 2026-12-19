@@ -2,7 +2,9 @@ import React, { useMemo, useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { TigerModel } from './TigerModel';
+import { EnvironmentFX, getEnvironmentTheme } from './EnvironmentFX';
 import { createForestGroundTexture, createSignTexture } from './textures';
+import { useGameStore } from '../../game/store';
 
 const HomeCameraRig: React.FC = () => {
   useFrame(({ camera, clock }) => {
@@ -43,7 +45,12 @@ const HomeFireflies: React.FC = () => {
 };
 
 const HomeContents: React.FC = () => {
-  const groundTex = useMemo(() => createForestGroundTexture(), []);
+  const tigerVariant = useGameStore((s) => s.settings.tigerVariant);
+  const timeOfDay = useGameStore((s) => s.settings.timeOfDay);
+  const season = useGameStore((s) => s.settings.season);
+  const theme = getEnvironmentTheme(timeOfDay, season);
+
+  const groundTex = useMemo(() => createForestGroundTexture(season), [season]);
   const zooSign = useMemo(() => createSignTexture('CHENNAI ZOO', '#2a2216', '#f7d887', '#aa7c31'), []);
   const foliageRef = useRef<THREE.Group>(null);
 
@@ -54,25 +61,13 @@ const HomeContents: React.FC = () => {
 
   return (
     <>
-      <color attach="background" args={['#060f16']} />
-      <fog attach="fog" args={['#07131a', 10, 42]} />
+      <color attach="background" args={[theme.skyColor]} />
+      <fog attach="fog" args={[theme.fogColor, 12, 48]} />
 
-      {/* Dramatic moonlight + warm golden rim lighting */}
-      <ambientLight intensity={0.45} color="#8ab4f8" />
-      <directionalLight position={[-10, 18, -16]} intensity={1.7} color="#c5ddff" />
-      <pointLight position={[3.8, 3.2, 4.5]} color="#ffbe6b" intensity={3.2} distance={14} />
-      <pointLight position={[-2.2, 4.2, -10.5]} color="#f59e0b" intensity={3.0} distance={18} />
-      <pointLight position={[2.2, 4.2, -10.5]} color="#f59e0b" intensity={3.0} distance={18} />
-
-      {/* Full Moon Sphere */}
-      <mesh position={[-5.5, 11.5, -28]}>
-        <sphereGeometry args={[2.3, 24, 24]} />
-        <meshBasicMaterial color="#eef6ff" />
-      </mesh>
-      <mesh position={[-5.5, 11.5, -28.5]}>
-        <circleGeometry args={[4.4, 32]} />
-        <meshBasicMaterial color="#93c5fd" transparent opacity={0.14} />
-      </mesh>
+      <EnvironmentFX timeOfDay={timeOfDay} season={season} isHome />
+      <pointLight position={[3.8, 3.2, 4.5]} color="#ffbe6b" intensity={timeOfDay === 'night' ? 3.2 : 1.0} distance={14} />
+      <pointLight position={[-2.2, 4.2, -10.5]} color="#f59e0b" intensity={timeOfDay === 'night' ? 3.0 : 0.8} distance={18} />
+      <pointLight position={[2.2, 4.2, -10.5]} color="#f59e0b" intensity={timeOfDay === 'night' ? 3.0 : 0.8} distance={18} />
 
       {/* Forest Ground & Dirt Path */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow>
@@ -125,10 +120,10 @@ const HomeContents: React.FC = () => {
         </mesh>
       </group>
 
-      {/* Foreground Majestic Bengal Tiger Raja framed on the right */}
-      <TigerModel position={[3.9, 0.08, 1.5]} yaw={2.35} scale={1.72} idleMode />
+      {/* Foreground Majestic Tiger Raja (Bengal OR White) framed on the right */}
+      <TigerModel position={[3.9, 0.08, 1.5]} yaw={2.35} scale={1.72} variant={tigerVariant} idleMode />
 
-      {/* Framing Jungle Foliage */}
+      {/* Framing Seasonal Jungle Foliage */}
       <group ref={foliageRef}>
         {[
           [-9, -6, 1.6],
@@ -145,13 +140,13 @@ const HomeContents: React.FC = () => {
             </mesh>
             <mesh position={[0, 4.8, 0]}>
               <dodecahedronGeometry args={[2.2, 1]} />
-              <meshStandardMaterial color="#14301a" roughness={0.9} />
+              <meshStandardMaterial color={theme.canopyColors[i % theme.canopyColors.length]} roughness={0.9} />
             </mesh>
           </group>
         ))}
       </group>
 
-      <HomeFireflies />
+      {timeOfDay === 'night' && <HomeFireflies />}
       <HomeCameraRig />
     </>
   );

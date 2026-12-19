@@ -16,7 +16,7 @@ import {
   Radio,
 } from 'lucide-react';
 import { useGameStore } from '../../game/store';
-import { TOOL_COSTS } from '../../game/worldData';
+import { MAX_TOOL_USES, TOOL_COSTS } from '../../game/worldData';
 import { MiniMap } from './MiniMap';
 import { TicTacToeCrossing } from './TicTacToeCrossing';
 import { ForestConnectPuzzle } from './ForestConnectPuzzle';
@@ -34,6 +34,9 @@ export const GameHUD: React.FC = () => {
   const tiger = useGameStore((s) => s.tiger);
   const roadStatus = useGameStore((s) => s.roadStatus);
   const activeTool = useGameStore((s) => s.activeTool);
+  const barricadesLeft = MAX_TOOL_USES - useGameStore((s) => s.barricadesPlaced);
+  const mistLeft = MAX_TOOL_USES - useGameStore((s) => s.mistPlaced);
+  const soundLeft = MAX_TOOL_USES - useGameStore((s) => s.soundsPlaced);
   const guidance = useGameStore((s) => s.guidance);
   const alerts = useGameStore((s) => s.alerts);
   const paused = useGameStore((s) => s.paused);
@@ -256,68 +259,107 @@ export const GameHUD: React.FC = () => {
         )}
 
         <div className="tac-panel rounded-xl px-3 py-2 flex items-center gap-2 sm:gap-3">
-          {/* Tool 1: Barricade */}
+          {/* Tool 1: Barricade (3 max) */}
           <button
             onClick={() => setActiveTool('barricade')}
+            disabled={barricadesLeft <= 0 && activeTool !== 'barricade'}
             className={`tac-btn flex items-center gap-2.5 px-3.5 py-2 rounded-lg border font-display text-xs ${
-              guidance.recommendedTool === 'barricade' ? 'tutorial-highlight' : ''
+              guidance.recommendedTool === 'barricade' && barricadesLeft > 0 ? 'tutorial-highlight' : ''
             } ${
-              activeTool === 'barricade'
+              barricadesLeft <= 0
+                ? 'bg-black/50 border-white/10 text-white/35 cursor-not-allowed'
+                : activeTool === 'barricade'
                 ? 'bg-yellow-400/30 border-yellow-300 text-yellow-100'
                 : 'bg-white/5 border-yellow-400/35 text-white hover:border-yellow-300'
             }`}
           >
-            <ShieldAlert className="w-4 h-4 text-yellow-300" />
+            <ShieldAlert className={`w-4 h-4 ${barricadesLeft <= 0 ? 'text-white/30' : 'text-yellow-300'}`} />
             <div className="text-left">
-              <div className="font-bold leading-none">
-                BARRICADE <kbd className="ml-1 text-[9px] px-1 rounded bg-black/45">1</kbd>
+              <div className="font-bold leading-none flex items-center gap-1.5">
+                BARRICADE <kbd className="text-[9px] px-1 rounded bg-black/45">1</kbd>
+                <span className="flex gap-0.5 ml-0.5">
+                  {Array.from({ length: MAX_TOOL_USES }).map((_, i) => (
+                    <span
+                      key={i}
+                      className={`w-2 h-2 rounded-full ${
+                        i < barricadesLeft ? 'bg-yellow-300' : 'bg-white/15'
+                      }`}
+                    />
+                  ))}
+                </span>
               </div>
-              <div className="text-[10px] text-yellow-300 mt-0.5">
-                -{TOOL_COSTS.barricade} pts · Block dead ends
+              <div className={`text-[10px] mt-0.5 ${barricadesLeft <= 0 ? 'text-red-300/75' : 'text-yellow-300'}`}>
+                {barricadesLeft <= 0 ? '0 LEFT · USED' : `${barricadesLeft}/3 left · -${TOOL_COSTS.barricade} pts`}
               </div>
             </div>
           </button>
 
-          {/* Tool 2: Mist Guide */}
+          {/* Tool 2: Mist Guide (3 max) */}
           <button
             onClick={() => setActiveTool('mist')}
+            disabled={mistLeft <= 0 && activeTool !== 'mist'}
             className={`tac-btn flex items-center gap-2.5 px-3.5 py-2 rounded-lg border font-display text-xs ${
-              guidance.recommendedTool === 'mist' ? 'tutorial-highlight' : ''
+              guidance.recommendedTool === 'mist' && mistLeft > 0 ? 'tutorial-highlight' : ''
             } ${
-              activeTool === 'mist'
+              mistLeft <= 0
+                ? 'bg-black/50 border-white/10 text-white/35 cursor-not-allowed'
+                : activeTool === 'mist'
                 ? 'bg-sky-400/30 border-sky-300 text-sky-100'
                 : 'bg-white/5 border-sky-400/35 text-white hover:border-sky-300'
             }`}
           >
-            <Droplets className="w-4 h-4 text-sky-300" />
+            <Droplets className={`w-4 h-4 ${mistLeft <= 0 ? 'text-white/30' : 'text-sky-300'}`} />
             <div className="text-left">
-              <div className="font-bold leading-none">
-                MIST GUIDE <kbd className="ml-1 text-[9px] px-1 rounded bg-black/45">2</kbd>
+              <div className="font-bold leading-none flex items-center gap-1.5">
+                MIST GUIDE <kbd className="text-[9px] px-1 rounded bg-black/45">2</kbd>
+                <span className="flex gap-0.5 ml-0.5">
+                  {Array.from({ length: MAX_TOOL_USES }).map((_, i) => (
+                    <span
+                      key={i}
+                      className={`w-2 h-2 rounded-full ${
+                        i < mistLeft ? 'bg-sky-300' : 'bg-white/15'
+                      }`}
+                    />
+                  ))}
+                </span>
               </div>
-              <div className="text-[10px] text-sky-300 mt-0.5">
-                -{TOOL_COSTS.mist} pts · Guide path
+              <div className={`text-[10px] mt-0.5 ${mistLeft <= 0 ? 'text-red-300/75' : 'text-sky-300'}`}>
+                {mistLeft <= 0 ? '0 LEFT · USED' : `${mistLeft}/3 left · -${TOOL_COSTS.mist} pts`}
               </div>
             </div>
           </button>
 
-          {/* Tool 3: Sound Lure */}
+          {/* Tool 3: Sound Lure (3 max) */}
           <button
             onClick={() => setActiveTool('sound')}
+            disabled={soundLeft <= 0 && activeTool !== 'sound'}
             className={`tac-btn flex items-center gap-2.5 px-3.5 py-2 rounded-lg border font-display text-xs ${
-              guidance.recommendedTool === 'sound' ? 'tutorial-highlight' : ''
+              guidance.recommendedTool === 'sound' && soundLeft > 0 ? 'tutorial-highlight' : ''
             } ${
-              activeTool === 'sound'
+              soundLeft <= 0
+                ? 'bg-black/50 border-white/10 text-white/35 cursor-not-allowed'
+                : activeTool === 'sound'
                 ? 'bg-purple-400/30 border-purple-300 text-purple-100'
                 : 'bg-white/5 border-purple-400/35 text-white hover:border-purple-300'
             }`}
           >
-            <Radio className="w-4 h-4 text-purple-300" />
+            <Radio className={`w-4 h-4 ${soundLeft <= 0 ? 'text-white/30' : 'text-purple-300'}`} />
             <div className="text-left">
-              <div className="font-bold leading-none">
-                SOUND LURE <kbd className="ml-1 text-[9px] px-1 rounded bg-black/45">3</kbd>
+              <div className="font-bold leading-none flex items-center gap-1.5">
+                SOUND LURE <kbd className="text-[9px] px-1 rounded bg-black/45">3</kbd>
+                <span className="flex gap-0.5 ml-0.5">
+                  {Array.from({ length: MAX_TOOL_USES }).map((_, i) => (
+                    <span
+                      key={i}
+                      className={`w-2 h-2 rounded-full ${
+                        i < soundLeft ? 'bg-purple-300' : 'bg-white/15'
+                      }`}
+                    />
+                  ))}
+                </span>
               </div>
-              <div className="text-[10px] text-purple-300 mt-0.5">
-                -{TOOL_COSTS.sound} pts · Divert crowds
+              <div className={`text-[10px] mt-0.5 ${soundLeft <= 0 ? 'text-red-300/75' : 'text-purple-300'}`}>
+                {soundLeft <= 0 ? '0 LEFT · USED' : `${soundLeft}/3 left · -${TOOL_COSTS.sound} pts`}
               </div>
             </div>
           </button>

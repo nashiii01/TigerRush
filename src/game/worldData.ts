@@ -10,6 +10,8 @@ export const TOOL_COSTS = {
   sound: 50,
 } as const;
 
+export const MAX_TOOL_USES = 3;
+
 export const TOOL_DURATIONS = {
   barricade: 999,
   mist: 24,

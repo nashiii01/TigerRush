@@ -14,14 +14,23 @@ import {
 } from '../../game/worldData';
 import type { PlacedTool, TrafficCar } from '../../game/types';
 import { TigerModel } from './TigerModel';
+import { EnvironmentFX, getEnvironmentTheme } from './EnvironmentFX';
 import { createForestGroundTexture, createRoadTexture, createSignTexture } from './textures';
 
-const Tree: React.FC<{ x: number; z: number; scale: number; type: 'banyan' | 'palm' | 'bush'; idx: number }> = ({
+const Tree: React.FC<{
+  x: number;
+  z: number;
+  scale: number;
+  type: 'banyan' | 'palm' | 'bush';
+  idx: number;
+  canopyColor: string;
+}> = ({
   x,
   z,
   scale,
   type,
   idx,
+  canopyColor,
 }) => {
   const ref = useRef<THREE.Group>(null);
   useFrame(({ clock }) => {
@@ -35,7 +44,7 @@ const Tree: React.FC<{ x: number; z: number; scale: number; type: 'banyan' | 'pa
       <group position={[x, 0, z]} scale={scale}>
         <mesh position={[0, 0.55, 0]} castShadow receiveShadow>
           <dodecahedronGeometry args={[0.9, 1]} />
-          <meshStandardMaterial color="#234725" roughness={0.88} />
+          <meshStandardMaterial color={canopyColor} roughness={0.88} />
         </mesh>
       </group>
     );
@@ -57,7 +66,7 @@ const Tree: React.FC<{ x: number; z: number; scale: number; type: 'banyan' | 'pa
               castShadow
             >
               <coneGeometry args={[0.55, 2.4, 4]} />
-              <meshStandardMaterial color="#2d6331" roughness={0.82} />
+              <meshStandardMaterial color={canopyColor} roughness={0.82} />
             </mesh>
           );
         })}
@@ -72,7 +81,7 @@ const Tree: React.FC<{ x: number; z: number; scale: number; type: 'banyan' | 'pa
       </mesh>
       <mesh position={[0, 4.1, 0]} castShadow>
         <dodecahedronGeometry args={[2.1, 1]} />
-        <meshStandardMaterial color="#1f4925" roughness={0.88} />
+        <meshStandardMaterial color={canopyColor} roughness={0.88} />
       </mesh>
     </group>
   );
@@ -573,43 +582,26 @@ const SceneContents: React.FC = () => {
   const officerPos = useGameStore((s) => s.officerPos);
   const wildlifeVanished = useGameStore((s) => s.wildlifeVanished);
   const overviewMode = useGameStore((s) => s.overviewMode);
-  const elapsed = useGameStore((s) => s.elapsed);
   const graphics = useGameStore((s) => s.settings.graphics);
+  const tigerVariant = useGameStore((s) => s.settings.tigerVariant);
+  const timeOfDay = useGameStore((s) => s.settings.timeOfDay);
+  const season = useGameStore((s) => s.settings.season);
 
-  const groundTex = useMemo(() => createForestGroundTexture(), []);
+  const theme = getEnvironmentTheme(timeOfDay, season);
+  const groundTex = useMemo(() => createForestGroundTexture(season), [season]);
   const roadTex = useMemo(() => createRoadTexture(), []);
   const zooSign = useMemo(() => createSignTexture('CHENNAI ZOO', '#2a2419', '#f5d07a', '#b68938'), []);
   const vanSign = useMemo(() => createSignTexture('RESCUE VAN', '#0e2818', '#c6f028', '#4ade80'), []);
-
-  // Gentle night -> early dawn sky evolution across the 3-min mission
-  const dawn = Math.min(1, elapsed / 180);
-  const skyColor = useMemo(() => {
-    const night = new THREE.Color('#09131e');
-    const morning = new THREE.Color('#3b314a');
-    return night.lerp(morning, dawn);
-  }, [dawn]);
 
   const crosswalkColor =
     roadStatus.state === 'safe' ? '#4ade80' : roadStatus.state === 'caution' ? '#facc15' : '#ef4444';
 
   return (
     <>
-      <color attach="background" args={[skyColor]} />
-      <fog attach="fog" args={[skyColor, overviewMode ? 190 : 74, overviewMode ? 360 : 185]} />
+      <color attach="background" args={[theme.skyColor]} />
+      <fog attach="fog" args={[theme.fogColor, overviewMode ? 195 : 76, overviewMode ? 380 : 195]} />
 
-      <ambientLight intensity={0.55 + dawn * 0.35} color={dawn > 0.6 ? '#ffe2c2' : '#9cc2ff'} />
-      <hemisphereLight args={[dawn > 0.6 ? '#ffd4a0' : '#7ea2dc', '#1f3322', 0.48]} />
-      <directionalLight
-        position={[-10 + dawn * 40, 46, -24]}
-        intensity={1.35 + dawn * 0.65}
-        color={dawn > 0.6 ? '#ffdcb0' : '#c9dfff'}
-        castShadow={graphics !== 'low'}
-        shadow-mapSize={graphics === 'high' ? [2048, 2048] : [1024, 1024]}
-        shadow-camera-left={-58}
-        shadow-camera-right={58}
-        shadow-camera-top={42}
-        shadow-camera-bottom={-42}
-      />
+      <EnvironmentFX timeOfDay={timeOfDay} season={season} />
 
       {/* Interactive Ground Plane */}
       <mesh
@@ -949,6 +941,7 @@ const SceneContents: React.FC = () => {
         }
         stress={tiger.stress}
         scale={1.3}
+        variant={tigerVariant}
       />
       <Html position={[tiger.x, 4.3, tiger.z]} center distanceFactor={38} zIndexRange={[8, 0]}>
         <div
@@ -979,9 +972,9 @@ const SceneContents: React.FC = () => {
         </div>
       </Html>
 
-      {/* Scenic Trees & Rocks */}
+      {/* Scenic Seasonal Trees & Rocks */}
       {FOREST_TREES.map((t, i) => (
-        <Tree key={i} {...t} idx={i} />
+        <Tree key={i} {...t} idx={i} canopyColor={theme.canopyColors[i % theme.canopyColors.length]} />
       ))}
       {ROCKS.map((r, i) => (
         <mesh key={i} position={[r.x, 0.35 * r.scale, r.z]} scale={[1.3, 0.75, 1.0]} castShadow>

@@ -113,9 +113,9 @@ export const MissionReport: React.FC = () => {
         <div className="grid sm:grid-cols-2 gap-3 text-xs mb-4">
           <div className="rounded-xl bg-black/35 border border-white/10 p-3.5 space-y-1.5">
             <div className="flex justify-between">
-              <span className="text-white/65">Tools (B / M / S)</span>
+              <span className="text-white/65">Tools Used (max 3 each)</span>
               <span className="font-display font-bold text-white">
-                {metrics.barricadesPlaced}B · {metrics.mistPlaced}M · {metrics.soundsPlaced}S
+                {metrics.barricadesPlaced}/3 B · {metrics.mistPlaced}/3 M · {metrics.soundsPlaced}/3 S
               </span>
             </div>
             <div className="flex justify-between">

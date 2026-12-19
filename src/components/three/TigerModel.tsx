@@ -2,7 +2,7 @@ import React, { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { createTigerFurTexture } from './textures';
-import type { TigerState } from '../../game/types';
+import type { TigerState, TigerVariant } from '../../game/types';
 
 interface TigerModelProps {
   position?: [number, number, number];
@@ -13,6 +13,7 @@ interface TigerModelProps {
   stress?: number;
   idleMode?: boolean;
   highlightRing?: boolean;
+  variant?: TigerVariant;
 }
 
 export const TigerModel: React.FC<TigerModelProps> = ({
@@ -24,6 +25,7 @@ export const TigerModel: React.FC<TigerModelProps> = ({
   stress = 15,
   idleMode = false,
   highlightRing = false,
+  variant = 'bengal',
 }) => {
   const rootRef = useRef<THREE.Group>(null);
   const headRef = useRef<THREE.Group>(null);
@@ -36,7 +38,11 @@ export const TigerModel: React.FC<TigerModelProps> = ({
   const ringRef = useRef<THREE.Mesh>(null);
   const indicatorRef = useRef<THREE.Group>(null);
 
-  const furTex = useMemo(() => createTigerFurTexture(), []);
+  const furTex = useMemo(() => createTigerFurTexture(variant), [variant]);
+  const bellyColor = variant === 'white' ? '#f8fafc' : '#f5e7cf';
+  const cheekColor = variant === 'white' ? '#ffffff' : '#f4ead8';
+  const eyeColor = variant === 'white' ? '#38bdf8' : '#ffbf2e';
+  const eyeEmissive = variant === 'white' ? '#0ea5e9' : '#ff9f1a';
 
   useFrame(({ clock }) => {
     const t = clock.getElapsedTime();
@@ -142,7 +148,7 @@ export const TigerModel: React.FC<TigerModelProps> = ({
         {/* Cream underbelly fluff */}
         <mesh position={[0.05, 0.72, 0]} rotation={[0, 0, Math.PI / 2]} scale={[0.4, 0.9, 0.75]}>
           <capsuleGeometry args={[0.28, 0.95, 6, 12]} />
-          <meshStandardMaterial color="#f5e7cf" roughness={0.85} />
+          <meshStandardMaterial color={bellyColor} roughness={0.85} />
         </mesh>
 
         {/* Neck + Head Assembly */}
@@ -162,17 +168,17 @@ export const TigerModel: React.FC<TigerModelProps> = ({
           {/* White cheek ruffs */}
           <mesh position={[0.14, 0.04, 0.24]} scale={[0.85, 0.72, 0.52]}>
             <sphereGeometry args={[0.19, 12, 10]} />
-            <meshStandardMaterial color="#f4ead8" roughness={0.85} />
+            <meshStandardMaterial color={cheekColor} roughness={0.85} />
           </mesh>
           <mesh position={[0.14, 0.04, -0.24]} scale={[0.85, 0.72, 0.52]}>
             <sphereGeometry args={[0.19, 12, 10]} />
-            <meshStandardMaterial color="#f4ead8" roughness={0.85} />
+            <meshStandardMaterial color={cheekColor} roughness={0.85} />
           </mesh>
 
           {/* Muzzle / Snout */}
           <mesh position={[0.43, 0.03, 0]} scale={[1.15, 0.78, 0.88]} castShadow>
             <boxGeometry args={[0.28, 0.22, 0.28]} />
-            <meshStandardMaterial color="#f3e6cf" roughness={0.8} />
+            <meshStandardMaterial color={cheekColor} roughness={0.8} />
           </mesh>
           {/* Nose */}
           <mesh position={[0.58, 0.07, 0]}>
@@ -194,11 +200,11 @@ export const TigerModel: React.FC<TigerModelProps> = ({
             </group>
           ))}
 
-          {/* Glowing Amber Eyes */}
+          {/* Glowing Eyes (Amber for Bengal, Sapphire Blue for White Tiger) */}
           {[-1, 1].map((side) => (
             <mesh key={side} position={[0.41, 0.19, side * 0.135]}>
               <sphereGeometry args={[0.046, 10, 10]} />
-              <meshStandardMaterial color="#ffbf2e" emissive="#ff9f1a" emissiveIntensity={1.6} roughness={0.2} />
+              <meshStandardMaterial color={eyeColor} emissive={eyeEmissive} emissiveIntensity={1.6} roughness={0.2} />
             </mesh>
           ))}
         </group>
