@@ -1004,12 +1004,16 @@ export const useGameStore = create<GameStore>((set, get) => ({
     let screenFlashTimer = Math.max(0, st.screenFlashTimer - dt);
     if (screenFlashTimer <= 0) screenFlash = 'none';
 
-    const alerts = st.alerts.map((a) => ({ ...a, ttl: a.ttl - dt })).filter((a) => a.ttl > 0);
-    const tools = inMiniGame
-      ? st.tools
-      : st.tools
-          .map((t) => (t.type === 'barricade' ? t : { ...t, remaining: t.remaining - dt }))
-          .filter((t) => t.type === 'barricade' || t.remaining > 0);
+    const alerts =
+      st.alerts.length === 0
+        ? st.alerts
+        : st.alerts.map((a) => ({ ...a, ttl: a.ttl - dt })).filter((a) => a.ttl > 0);
+    const tools =
+      inMiniGame || st.tools.every((t) => t.type === 'barricade')
+        ? st.tools
+        : st.tools
+            .map((t) => (t.type === 'barricade' ? t : { ...t, remaining: t.remaining - dt }))
+            .filter((t) => t.type === 'barricade' || t.remaining > 0);
 
     // Highway traffic keeps flowing visually!
     const traffic = st.traffic.map((car) => {

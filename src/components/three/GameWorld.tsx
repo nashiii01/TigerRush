@@ -24,7 +24,7 @@ const Tree: React.FC<{
   type: 'banyan' | 'palm' | 'bush';
   idx: number;
   canopyColor: string;
-}> = ({
+}> = React.memo(({
   x,
   z,
   scale,
@@ -85,10 +85,10 @@ const Tree: React.FC<{
       </mesh>
     </group>
   );
-};
+});
 
 // Synchronized 3D Highway Cars driven directly from store.traffic (with brake lights!)
-const LiveCar: React.FC<{ car: TrafficCar }> = ({ car }) => (
+const LiveCar: React.FC<{ car: TrafficCar }> = React.memo(({ car }) => (
   <group position={[car.laneX, 0, car.z]} rotation={[0, car.dir > 0 ? 0 : Math.PI, 0]}>
     <mesh position={[0, car.kind === 'truck' ? 0.78 : 0.48, 0]} castShadow>
       <boxGeometry args={[1.65, car.kind === 'truck' ? 1.15 : 0.65, car.length]} />
@@ -121,7 +121,7 @@ const LiveCar: React.FC<{ car: TrafficCar }> = ({ car }) => (
       <meshBasicMaterial color={car.braking ? '#ff2a2a' : '#dc2626'} />
     </mesh>
   </group>
-);
+));
 
 // Animated Crowd of Bystanders: SHOUTING sound waves pulling Raja -> SCATTER outward in panic if Raja nears!
 const CrowdGroup: React.FC<{
@@ -603,12 +603,18 @@ const SceneContents: React.FC = () => {
 
       <EnvironmentFX timeOfDay={timeOfDay} season={season} />
 
-      {/* Interactive Ground Plane */}
+      {/* Interactive Ground Plane (only triggers hover re-renders when placing a tool!) */}
       <mesh
         rotation={[-Math.PI / 2, 0, 0]}
         receiveShadow
-        onPointerMove={(e) => setHoveredGround({ x: e.point.x, z: e.point.z })}
-        onPointerOut={() => setHoveredGround(null)}
+        onPointerMove={(e) => {
+          if (activeTool !== 'none') {
+            setHoveredGround({ x: e.point.x, z: e.point.z });
+          }
+        }}
+        onPointerOut={() => {
+          if (hoveredGround !== null) setHoveredGround(null);
+        }}
         onClick={(e) => {
           if (activeTool !== 'none') {
             e.stopPropagation();
@@ -994,7 +1000,7 @@ export const GameWorld: React.FC = () => {
     <div className="w-full h-full">
       <Canvas
         shadows={graphics !== 'low'}
-        dpr={graphics === 'high' ? [1, 2] : [1, 1.3]}
+        dpr={graphics === 'high' ? [1, 1.5] : [1, 1.1]}
         camera={{ position: [-36, 30, 32], fov: 44, near: 0.5, far: 360 }}
         gl={{ antialias: graphics !== 'low', powerPreference: 'high-performance' }}
       >

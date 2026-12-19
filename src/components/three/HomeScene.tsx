@@ -155,7 +155,7 @@ const HomeContents: React.FC = () => {
 export const HomeScene: React.FC = () => {
   return (
     <div className="w-full h-full">
-      <Canvas camera={{ position: [6.2, 2.6, 8.4], fov: 44 }} dpr={[1, 1.75]}>
+      <Canvas camera={{ position: [2.6, 2.75, 9.4], fov: 44 }} dpr={[1, 1.5]} gl={{ powerPreference: 'high-performance' }}>
         <HomeContents />
       </Canvas>
     </div>

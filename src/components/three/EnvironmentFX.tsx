@@ -223,52 +223,72 @@ const SeasonalDrift: React.FC<{
   );
 };
 
-// Ground Scatter: Blooming Flowers (Spring) OR Fallen Leaves Carpet (Autumn)
+// Single InstancedMesh for ALL flowers (Spring) or fallen leaves (Autumn): 220 draw calls -> 1 draw call!
 const GroundScatter: React.FC<{
   season: 'spring' | 'autumn';
   spreadX: number;
   spreadZ: number;
   count: number;
-}> = ({ season, spreadX, spreadZ, count }) => {
+}> = React.memo(({ season, spreadX, spreadZ, count }) => {
+  const meshRef = useRef<THREE.InstancedMesh>(null);
+
   const items = useMemo(() => {
     const palette =
       season === 'spring'
         ? ['#f472b6', '#facc15', '#c084fc', '#fb7185', '#ffffff']
         : ['#ea580c', '#dc2626', '#f59e0b', '#ca8a04', '#b45309'];
-    const arr: Array<{ x: number; z: number; color: string; size: number }> = [];
+    const arr: Array<{ x: number; z: number; color: string; size: number; rot: number }> = [];
     for (let i = 0; i < count; i++) {
-      // Keep central highway asphalt (-5.5..+5.5) clear!
       const x = (Math.random() - 0.5) * spreadX;
       if (Math.abs(x) < 6.4) continue;
       arr.push({
         x,
         z: (Math.random() - 0.5) * spreadZ,
         color: palette[i % palette.length],
-        size: season === 'spring' ? 0.34 + Math.random() * 0.24 : 0.4 + Math.random() * 0.3,
+        size: season === 'spring' ? 0.36 + Math.random() * 0.22 : 0.44 + Math.random() * 0.28,
+        rot: i * 0.6,
       });
     }
     return arr;
   }, [season, spreadX, spreadZ, count]);
 
+  useMemo(() => {
+    // populated in ref effect below
+  }, []);
+
+  React.useLayoutEffect(() => {
+    const mesh = meshRef.current;
+    if (!mesh) return;
+    const dummy = new THREE.Object3D();
+    const color = new THREE.Color();
+    items.forEach((it, i) => {
+      dummy.position.set(it.x, season === 'spring' ? 0.14 : 0.08, it.z);
+      dummy.rotation.set(-Math.PI / 2, 0, it.rot);
+      dummy.scale.set(
+        season === 'spring' ? it.size : it.size * 1.4,
+        season === 'spring' ? it.size : it.size * 0.9,
+        1
+      );
+      dummy.updateMatrix();
+      mesh.setMatrixAt(i, dummy.matrix);
+      color.set(it.color);
+      mesh.setColorAt(i, color);
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  }, [items, season]);
+
   return (
-    <group position={[0, 0.09, 0]}>
-      {items.map((it, i) => (
-        <mesh
-          key={i}
-          position={[it.x, season === 'spring' ? 0.08 : 0.01, it.z]}
-          rotation={[-Math.PI / 2, 0, i * 0.6]}
-        >
-          {season === 'spring' ? (
-            <circleGeometry args={[it.size, 6]} />
-          ) : (
-            <planeGeometry args={[it.size * 1.4, it.size * 0.9]} />
-          )}
-          <meshBasicMaterial color={it.color} />
-        </mesh>
-      ))}
-    </group>
+    <instancedMesh ref={meshRef} args={[undefined, undefined, items.length]} frustumCulled={false}>
+      {season === 'spring' ? (
+        <circleGeometry args={[1, 6]} />
+      ) : (
+        <planeGeometry args={[1, 1]} />
+      )}
+      <meshBasicMaterial />
+    </instancedMesh>
   );
-};
+});
 
 // Twinkling stars for clear Night sky
 const NightStars: React.FC<{ posZ: number; spreadX: number }> = ({ posZ, spreadX }) => {
@@ -297,7 +317,7 @@ export const EnvironmentFX: React.FC<{
   timeOfDay: TimeOfDay;
   season: Season;
   isHome?: boolean;
-}> = ({ timeOfDay, season, isHome = false }) => {
+}> = React.memo(({ timeOfDay, season, isHome = false }) => {
   const theme = getEnvironmentTheme(timeOfDay, season);
   const spreadX = isHome ? 34 : 165;
   const spreadZ = isHome ? 28 : 88;
@@ -312,6 +332,8 @@ export const EnvironmentFX: React.FC<{
         intensity={theme.dirIntensity}
         color={theme.dirColor}
         castShadow
+        shadow-mapSize-width={1024}
+        shadow-mapSize-height={1024}
       />
 
       {/* Sun or Moon Orb */}
@@ -319,14 +341,14 @@ export const EnvironmentFX: React.FC<{
         position={isHome ? [-5.5, 11.5, -28] : theme.orbPos}
         visible={season !== 'rainy'}
       >
-        <sphereGeometry args={[isHome ? 2.4 : 4.2, 24, 24]} />
+        <sphereGeometry args={[isHome ? 2.4 : 4.2, 20, 20]} />
         <meshBasicMaterial color={theme.orbColor} />
       </mesh>
       <mesh
         position={isHome ? [-5.5, 11.5, -28.6] : [theme.orbPos[0], theme.orbPos[1], theme.orbPos[2] - 0.8]}
         visible={season !== 'rainy'}
       >
-        <circleGeometry args={[isHome ? 4.8 : 8.5, 32]} />
+        <circleGeometry args={[isHome ? 4.8 : 8.5, 24]} />
         <meshBasicMaterial color={theme.orbColor} transparent opacity={0.18} />
       </mesh>
 
@@ -341,13 +363,13 @@ export const EnvironmentFX: React.FC<{
         />
       )}
 
-      {/* Raindrops or Falling Petals / Autumn Leaves / Summer Sun Motes */}
+      {/* Leaner Raindrops or Falling Petals / Leaves / Sun Motes */}
       {season === 'rainy' ? (
         <RainParticles
           spreadX={spreadX}
           spreadZ={spreadZ}
           height={height}
-          count={isHome ? 220 : 520}
+          count={isHome ? 150 : 320}
         />
       ) : (
         <SeasonalDrift
@@ -355,19 +377,19 @@ export const EnvironmentFX: React.FC<{
           spreadX={spreadX}
           spreadZ={spreadZ}
           height={height}
-          count={isHome ? 75 : 180}
+          count={isHome ? 55 : 120}
         />
       )}
 
-      {/* Ground Scatter: Flowers (Spring) or Fallen Leaves (Autumn) */}
+      {/* Ground Scatter: Flowers (Spring) or Fallen Leaves (Autumn) via single InstancedMesh */}
       {(season === 'spring' || season === 'autumn') && (
         <GroundScatter
           season={season}
           spreadX={spreadX * 0.92}
           spreadZ={spreadZ * 0.88}
-          count={isHome ? 85 : 220}
+          count={isHome ? 80 : 180}
         />
       )}
     </>
   );
-};
+});
