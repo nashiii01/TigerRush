@@ -89,12 +89,12 @@ export const MAZE_SEGMENTS: Array<[string, string]> = (() => {
 })();
 
 export const INITIAL_TRAFFIC: TrafficCar[] = [
-  { id: 'c1', laneX: -2.4, dir: 1, z: -26, baseSpeed: 10.5, speed: 10.5, color: '#cbd5e1', kind: 'sedan', length: 3.3, braking: false },
-  { id: 'c2', laneX: -2.4, dir: 1, z: -4, baseSpeed: 9.2, speed: 9.2, color: '#f59e0b', kind: 'suv', length: 3.8, braking: false },
-  { id: 'c3', laneX: -2.4, dir: 1, z: 20, baseSpeed: 11.2, speed: 11.2, color: '#38bdf8', kind: 'sedan', length: 3.3, braking: false },
-  { id: 'c4', laneX: 2.4, dir: -1, z: 26, baseSpeed: 9.8, speed: 9.8, color: '#e2e8f0', kind: 'truck', length: 4.5, braking: false },
-  { id: 'c5', laneX: 2.4, dir: -1, z: 5, baseSpeed: 11.0, speed: 11.0, color: '#f87171', kind: 'sedan', length: 3.3, braking: false },
-  { id: 'c6', laneX: 2.4, dir: -1, z: -18, baseSpeed: 9.4, speed: 9.4, color: '#94a3b8', kind: 'suv', length: 3.8, braking: false },
+  { id: 'c1', laneX: -2.4, dir: 1, z: -26, baseSpeed: 10.2, speed: 10.2, color: '#facc15', kind: 'auto', length: 2.3, braking: false },
+  { id: 'c2', laneX: -2.4, dir: 1, z: -8, baseSpeed: 9.2, speed: 9.2, color: '#dc2626', kind: 'bus', length: 5.8, braking: false },
+  { id: 'c3', laneX: -2.4, dir: 1, z: 16, baseSpeed: 11.2, speed: 11.2, color: '#e2e8f0', kind: 'sedan', length: 3.3, braking: false },
+  { id: 'c4', laneX: 2.4, dir: -1, z: 26, baseSpeed: 9.8, speed: 9.8, color: '#facc15', kind: 'auto', length: 2.3, braking: false },
+  { id: 'c5', laneX: 2.4, dir: -1, z: 6, baseSpeed: 9.4, speed: 9.4, color: '#dc2626', kind: 'bus', length: 5.8, braking: false },
+  { id: 'c6', laneX: 2.4, dir: -1, z: -18, baseSpeed: 10.4, speed: 10.4, color: '#94a3b8', kind: 'suv', length: 3.8, braking: false },
 ];
 
 export const FOREST_TREES: Array<{ x: number; z: number; scale: number; type: 'banyan' | 'palm' | 'bush' }> = [

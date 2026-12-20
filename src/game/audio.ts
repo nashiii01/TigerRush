@@ -363,6 +363,212 @@ class GameAudioEngine {
       osc.stop(t + 0.58);
     });
   }
+
+  // ===== CHENNAI STORY VIDEO SOUND EFFECTS =====
+
+  public playTempleBell() {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.sfxGain) return;
+    const now = ctx.currentTime;
+    // Resonant bronze South Indian temple bell harmonics
+    const partials = [
+      { f: 440, a: 0.14, d: 2.2 },
+      { f: 882, a: 0.08, d: 1.7 },
+      { f: 1320, a: 0.05, d: 1.3 },
+      { f: 1764, a: 0.025, d: 0.9 },
+    ];
+    partials.forEach(({ f, a, d }) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, now);
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(a, now + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0008, now + d);
+      osc.connect(g);
+      g.connect(this.sfxGain!);
+      osc.start(now);
+      osc.stop(now + d + 0.05);
+    });
+  }
+
+  public playAutoHorn() {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.sfxGain) return;
+    const now = ctx.currentTime;
+    // Classic Chennai yellow-black auto rickshaw double "beep-beep!"
+    [0, 0.22].forEach((offset) => {
+      const osc = ctx.createOscillator();
+      const filter = ctx.createBiquadFilter();
+      const g = ctx.createGain();
+      osc.type = 'sawtooth';
+      const t = now + offset;
+      osc.frequency.setValueAtTime(415, t);
+      osc.frequency.linearRampToValueAtTime(402, t + 0.14);
+      filter.type = 'bandpass';
+      filter.frequency.value = 920;
+      filter.Q.value = 1.4;
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.linearRampToValueAtTime(0.09, t + 0.015);
+      g.gain.setValueAtTime(0.085, t + 0.11);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+      osc.connect(filter);
+      filter.connect(g);
+      g.connect(this.sfxGain!);
+      osc.start(t);
+      osc.stop(t + 0.18);
+    });
+  }
+
+  public playBusHorn() {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.sfxGain) return;
+    const now = ctx.currentTime;
+    // Deep dual-tone red MTC city bus air horn
+    [185, 232].forEach((freq) => {
+      const osc = ctx.createOscillator();
+      const filter = ctx.createBiquadFilter();
+      const g = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(freq, now);
+      filter.type = 'lowpass';
+      filter.frequency.value = 640;
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(0.075, now + 0.04);
+      g.gain.setValueAtTime(0.07, now + 0.52);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.72);
+      osc.connect(filter);
+      filter.connect(g);
+      g.connect(this.sfxGain!);
+      osc.start(now);
+      osc.stop(now + 0.75);
+    });
+  }
+
+  public playBranchCrack() {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.sfxGain) return;
+    const now = ctx.currentTime;
+    const len = Math.floor(ctx.sampleRate * 0.28);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      const env = Math.pow(1 - i / len, 2.6);
+      d[i] = (Math.random() * 2 - 1) * env;
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(860, now);
+    filter.frequency.exponentialRampToValueAtTime(220, now + 0.25);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.32, now);
+    src.connect(filter);
+    filter.connect(g);
+    g.connect(this.sfxGain);
+    src.start(now);
+  }
+
+  public playTigerRoar() {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.sfxGain) return;
+    const now = ctx.currentTime;
+    // Low resonant growl/roar using modulated sawtooth + filtered noise breath
+    const osc = ctx.createOscillator();
+    const lfo = ctx.createOscillator();
+    const lfoGain = ctx.createGain();
+    const filter = ctx.createBiquadFilter();
+    const g = ctx.createGain();
+
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(98, now);
+    osc.frequency.exponentialRampToValueAtTime(128, now + 0.25);
+    osc.frequency.exponentialRampToValueAtTime(64, now + 1.15);
+
+    lfo.type = 'sine';
+    lfo.frequency.value = 18;
+    lfoGain.gain.value = 16;
+    lfo.connect(lfoGain);
+    lfoGain.connect(osc.frequency);
+
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(260, now);
+    filter.frequency.linearRampToValueAtTime(420, now + 0.28);
+    filter.frequency.linearRampToValueAtTime(180, now + 1.15);
+    filter.Q.value = 1.6;
+
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(0.24, now + 0.14);
+    g.gain.setValueAtTime(0.2, now + 0.55);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 1.25);
+
+    osc.connect(filter);
+    filter.connect(g);
+    g.connect(this.sfxGain);
+
+    osc.start(now);
+    lfo.start(now);
+    osc.stop(now + 1.3);
+    lfo.stop(now + 1.3);
+  }
+
+  public playEscapeSiren() {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.sfxGain) return;
+    const now = ctx.currentTime;
+    // Rising-falling emergency alert siren (3 sweeps)
+    const osc = ctx.createOscillator();
+    const filter = ctx.createBiquadFilter();
+    const g = ctx.createGain();
+    osc.type = 'sawtooth';
+    filter.type = 'lowpass';
+    filter.frequency.value = 1450;
+
+    osc.frequency.setValueAtTime(520, now);
+    osc.frequency.linearRampToValueAtTime(980, now + 0.42);
+    osc.frequency.linearRampToValueAtTime(540, now + 0.85);
+    osc.frequency.linearRampToValueAtTime(1040, now + 1.28);
+    osc.frequency.linearRampToValueAtTime(560, now + 1.72);
+    osc.frequency.linearRampToValueAtTime(1020, now + 2.15);
+    osc.frequency.linearRampToValueAtTime(600, now + 2.55);
+
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(0.095, now + 0.12);
+    g.gain.setValueAtTime(0.085, now + 2.2);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 2.65);
+
+    osc.connect(filter);
+    filter.connect(g);
+    g.connect(this.sfxGain);
+    osc.start(now);
+    osc.stop(now + 2.7);
+  }
+
+  public playCityWhoosh() {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.sfxGain) return;
+    const now = ctx.currentTime;
+    const len = Math.floor(ctx.sampleRate * 0.9);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      d[i] = (Math.random() * 2 - 1) * Math.sin((i / len) * Math.PI);
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(190, now);
+    filter.frequency.exponentialRampToValueAtTime(720, now + 0.42);
+    filter.frequency.exponentialRampToValueAtTime(220, now + 0.88);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.14, now);
+    src.connect(filter);
+    filter.connect(g);
+    g.connect(this.sfxGain);
+    src.start(now);
+  }
 }
 
 export const gameAudio = new GameAudioEngine();

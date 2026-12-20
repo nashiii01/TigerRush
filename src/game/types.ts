@@ -81,7 +81,7 @@ export interface TrafficCar {
   baseSpeed: number;
   speed: number;
   color: string;
-  kind: 'sedan' | 'suv' | 'truck';
+  kind: 'sedan' | 'suv' | 'truck' | 'auto' | 'bus';
   length: number;
   braking: boolean;
 }

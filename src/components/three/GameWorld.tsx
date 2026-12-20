@@ -15,6 +15,7 @@ import {
 import type { PlacedTool, TrafficCar } from '../../game/types';
 import { TigerModel } from './TigerModel';
 import { EnvironmentFX, getEnvironmentTheme } from './EnvironmentFX';
+import { ChennaiLandmarks } from './ChennaiLandmarks';
 import { createForestGroundTexture, createRoadTexture, createSignTexture } from './textures';
 
 const Tree: React.FC<{
@@ -87,41 +88,107 @@ const Tree: React.FC<{
   );
 });
 
-// Synchronized 3D Highway Cars driven directly from store.traffic (with brake lights!)
-const LiveCar: React.FC<{ car: TrafficCar }> = React.memo(({ car }) => (
-  <group position={[car.laneX, 0, car.z]} rotation={[0, car.dir > 0 ? 0 : Math.PI, 0]}>
-    <mesh position={[0, car.kind === 'truck' ? 0.78 : 0.48, 0]} castShadow>
-      <boxGeometry args={[1.65, car.kind === 'truck' ? 1.15 : 0.65, car.length]} />
-      <meshStandardMaterial color={car.color} roughness={0.4} metalness={0.35} />
-    </mesh>
-    <mesh position={[0, car.kind === 'truck' ? 1.48 : 0.92, car.kind === 'truck' ? 0.95 : -0.1]}>
-      <boxGeometry args={[1.45, 0.5, car.kind === 'truck' ? 1.5 : 1.75]} />
-      <meshStandardMaterial color="#1f2937" roughness={0.25} metalness={0.6} />
-    </mesh>
-    {/* Headlights */}
-    <mesh position={[-0.52, 0.48, car.length / 2 + 0.04]}>
-      <sphereGeometry args={[0.14, 8, 8]} />
-      <meshBasicMaterial color="#fff9c4" />
-    </mesh>
-    <mesh position={[0.52, 0.48, car.length / 2 + 0.04]}>
-      <sphereGeometry args={[0.14, 8, 8]} />
-      <meshBasicMaterial color="#fff9c4" />
-    </mesh>
-    <mesh position={[0, 0.09, car.length / 2 + 2.8]} rotation={[-Math.PI / 2, 0, 0]}>
-      <planeGeometry args={[2.3, 5.2]} />
-      <meshBasicMaterial color="#fef08a" transparent opacity={0.18} depthWrite={false} />
-    </mesh>
-    {/* Brake / Taillights flare brightly when stopping for Raja */}
-    <mesh position={[-0.55, 0.52, -car.length / 2 - 0.04]}>
-      <boxGeometry args={[0.3, 0.16, 0.08]} />
-      <meshBasicMaterial color={car.braking ? '#ff2a2a' : '#dc2626'} />
-    </mesh>
-    <mesh position={[0.55, 0.52, -car.length / 2 - 0.04]}>
-      <boxGeometry args={[0.3, 0.16, 0.08]} />
-      <meshBasicMaterial color={car.braking ? '#ff2a2a' : '#dc2626'} />
-    </mesh>
-  </group>
-));
+// Synchronized 3D Chennai Highway Vehicles (Auto Rickshaws, MTC Buses, Sedans, SUVs, Trucks!)
+const LiveCar: React.FC<{ car: TrafficCar }> = React.memo(({ car }) => {
+  if (car.kind === 'auto') {
+    // Classic Chennai yellow-and-black Auto Rickshaw!
+    return (
+      <group position={[car.laneX, 0, car.z]} rotation={[0, car.dir > 0 ? 0 : Math.PI, 0]}>
+        <mesh position={[0, 0.55, 0]} castShadow>
+          <boxGeometry args={[1.3, 0.72, 2.2]} />
+          <meshStandardMaterial color="#facc15" roughness={0.45} />
+        </mesh>
+        <mesh position={[0, 1.08, -0.05]}>
+          <boxGeometry args={[1.26, 0.42, 1.95]} />
+          <meshStandardMaterial color="#1f2937" roughness={0.65} />
+        </mesh>
+        <mesh position={[0, 0.5, 1.15]}>
+          <sphereGeometry args={[0.16, 8, 8]} />
+          <meshBasicMaterial color="#fff9c4" />
+        </mesh>
+        <mesh position={[0, 0.08, 3.0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[1.8, 3.6]} />
+          <meshBasicMaterial color="#fef08a" transparent opacity={0.18} depthWrite={false} />
+        </mesh>
+        <mesh position={[0, 0.52, -1.14]}>
+          <boxGeometry args={[0.6, 0.14, 0.06]} />
+          <meshBasicMaterial color={car.braking ? '#ff2a2a' : '#dc2626'} />
+        </mesh>
+      </group>
+    );
+  }
+
+  if (car.kind === 'bus') {
+    // Iconic Red Chennai MTC City Bus!
+    return (
+      <group position={[car.laneX, 0, car.z]} rotation={[0, car.dir > 0 ? 0 : Math.PI, 0]}>
+        <mesh position={[0, 1.28, 0]} castShadow>
+          <boxGeometry args={[2.0, 2.05, 5.7]} />
+          <meshStandardMaterial color="#dc2626" roughness={0.45} />
+        </mesh>
+        <mesh position={[0, 1.55, 0]}>
+          <boxGeometry args={[2.04, 0.65, 5.2]} />
+          <meshStandardMaterial color="#fef3c7" roughness={0.35} />
+        </mesh>
+        <mesh position={[-0.65, 0.62, 2.88]}>
+          <sphereGeometry args={[0.16, 8, 8]} />
+          <meshBasicMaterial color="#fff9c4" />
+        </mesh>
+        <mesh position={[0.65, 0.62, 2.88]}>
+          <sphereGeometry args={[0.16, 8, 8]} />
+          <meshBasicMaterial color="#fff9c4" />
+        </mesh>
+        <mesh position={[0, 0.09, 5.2]} rotation={[-Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[2.6, 5.6]} />
+          <meshBasicMaterial color="#fef08a" transparent opacity={0.18} depthWrite={false} />
+        </mesh>
+        <mesh position={[-0.7, 0.65, -2.88]}>
+          <boxGeometry args={[0.35, 0.18, 0.06]} />
+          <meshBasicMaterial color={car.braking ? '#ff2a2a' : '#b91c1c'} />
+        </mesh>
+        <mesh position={[0.7, 0.65, -2.88]}>
+          <boxGeometry args={[0.35, 0.18, 0.06]} />
+          <meshBasicMaterial color={car.braking ? '#ff2a2a' : '#b91c1c'} />
+        </mesh>
+      </group>
+    );
+  }
+
+  return (
+    <group position={[car.laneX, 0, car.z]} rotation={[0, car.dir > 0 ? 0 : Math.PI, 0]}>
+      <mesh position={[0, car.kind === 'truck' ? 0.78 : 0.48, 0]} castShadow>
+        <boxGeometry args={[1.65, car.kind === 'truck' ? 1.15 : 0.65, car.length]} />
+        <meshStandardMaterial color={car.color} roughness={0.4} metalness={0.35} />
+      </mesh>
+      <mesh position={[0, car.kind === 'truck' ? 1.48 : 0.92, car.kind === 'truck' ? 0.95 : -0.1]}>
+        <boxGeometry args={[1.45, 0.5, car.kind === 'truck' ? 1.5 : 1.75]} />
+        <meshStandardMaterial color="#1f2937" roughness={0.25} metalness={0.6} />
+      </mesh>
+      {/* Headlights */}
+      <mesh position={[-0.52, 0.48, car.length / 2 + 0.04]}>
+        <sphereGeometry args={[0.14, 8, 8]} />
+        <meshBasicMaterial color="#fff9c4" />
+      </mesh>
+      <mesh position={[0.52, 0.48, car.length / 2 + 0.04]}>
+        <sphereGeometry args={[0.14, 8, 8]} />
+        <meshBasicMaterial color="#fff9c4" />
+      </mesh>
+      <mesh position={[0, 0.09, car.length / 2 + 2.8]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[2.3, 5.2]} />
+        <meshBasicMaterial color="#fef08a" transparent opacity={0.18} depthWrite={false} />
+      </mesh>
+      {/* Brake / Taillights flare brightly when stopping for Raja */}
+      <mesh position={[-0.55, 0.52, -car.length / 2 - 0.04]}>
+        <boxGeometry args={[0.3, 0.16, 0.08]} />
+        <meshBasicMaterial color={car.braking ? '#ff2a2a' : '#dc2626'} />
+      </mesh>
+      <mesh position={[0.55, 0.52, -car.length / 2 - 0.04]}>
+        <boxGeometry args={[0.3, 0.16, 0.08]} />
+        <meshBasicMaterial color={car.braking ? '#ff2a2a' : '#dc2626'} />
+      </mesh>
+    </group>
+  );
+});
 
 // Animated Crowd of Bystanders: SHOUTING sound waves pulling Raja -> SCATTER outward in panic if Raja nears!
 const CrowdGroup: React.FC<{
@@ -531,8 +598,8 @@ const CameraRig: React.FC = () => {
     if (!controlsRef.current) return;
 
     if (overview) {
-      const targetPos = new THREE.Vector3(21, 0, 0);
-      const camPos = new THREE.Vector3(21, 102, 86);
+      const targetPos = new THREE.Vector3(28, 0, 0);
+      const camPos = new THREE.Vector3(28, 120, 108);
       controlsRef.current.target.lerp(targetPos, dt * 3.0);
       camera.position.lerp(camPos, dt * 2.8);
       controlsRef.current.update();
@@ -590,7 +657,6 @@ const SceneContents: React.FC = () => {
   const theme = getEnvironmentTheme(timeOfDay, season);
   const groundTex = useMemo(() => createForestGroundTexture(season), [season]);
   const roadTex = useMemo(() => createRoadTexture(), []);
-  const zooSign = useMemo(() => createSignTexture('CHENNAI ZOO', '#2a2419', '#f5d07a', '#b68938'), []);
   const vanSign = useMemo(() => createSignTexture('RESCUE VAN', '#0e2818', '#c6f028', '#4ade80'), []);
 
   const crosswalkColor =
@@ -599,7 +665,7 @@ const SceneContents: React.FC = () => {
   return (
     <>
       <color attach="background" args={[theme.skyColor]} />
-      <fog attach="fog" args={[theme.fogColor, overviewMode ? 195 : 76, overviewMode ? 380 : 195]} />
+      <fog attach="fog" args={[theme.fogColor, overviewMode ? 225 : 76, overviewMode ? 430 : 195]} />
 
       <EnvironmentFX timeOfDay={timeOfDay} season={season} />
 
@@ -703,25 +769,8 @@ const SceneContents: React.FC = () => {
         </React.Fragment>
       ))}
 
-      {/* CHENNAI ZOO Entrance Gate on Far Left */}
-      <group position={[-54.5, 0, 0]}>
-        {[-3.4, 3.4].map((pz, i) => (
-          <mesh key={i} position={[0, 2.5, pz]} castShadow>
-            <boxGeometry args={[1.6, 5.0, 1.6]} />
-            <meshStandardMaterial color="#80735e" />
-          </mesh>
-        ))}
-        <mesh position={[0, 5.2, 0]} castShadow>
-          <boxGeometry args={[1.2, 1.6, 8.6]} />
-          <meshStandardMaterial color="#695e4d" />
-        </mesh>
-        <mesh position={[0.66, 5.2, 0]} rotation={[0, Math.PI / 2, 0]}>
-          <planeGeometry args={[7.4, 1.4]} />
-          <meshBasicMaterial map={zooSign} />
-        </mesh>
-        <pointLight position={[1.4, 4.2, -3.4]} color="#fbbf24" intensity={2.0} distance={14} />
-        <pointLight position={[1.4, 4.2, 3.4]} color="#fbbf24" intensity={2.0} distance={14} />
-      </group>
+      {/* CHENNAI LANDMARKS: Grand Zoo Gate w/ Elephant, Temple Gopuram, Lake w/ Footbridge, Villas & Skyline */}
+      <ChennaiLandmarks isNight={timeOfDay !== 'day'} />
 
       {/* CENTRAL TWO-LANE MAIN HIGHWAY (Separating West Maze & East Maze!) */}
       <mesh position={[HIGHWAY_CENTER_X, 0.05, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
@@ -756,18 +805,40 @@ const SceneContents: React.FC = () => {
         </div>
       </Html>
 
-      {/* Streetlights */}
-      {[-22, -10, 10, 22].map((lz, i) => (
-        <group key={i} position={[-5.9, 0, lz]}>
-          <mesh position={[0, 3.2, 0]}>
-            <cylinderGeometry args={[0.1, 0.14, 6.4, 6]} />
-            <meshStandardMaterial color="#334155" metalness={0.6} />
-          </mesh>
-          <mesh position={[0.5, 6.3, 0]}>
-            <sphereGeometry args={[0.26, 8, 8]} />
-            <meshBasicMaterial color="#fde68a" />
-          </mesh>
-        </group>
+      {/* Green Planted Highway Median Strip (split around crosswalk) */}
+      <mesh position={[0, 0.14, -23]} receiveShadow>
+        <boxGeometry args={[0.55, 0.24, 38]} />
+        <meshStandardMaterial color="#2f6636" roughness={0.9} />
+      </mesh>
+      <mesh position={[0, 0.14, 23]} receiveShadow>
+        <boxGeometry args={[0.55, 0.24, 38]} />
+        <meshStandardMaterial color="#2f6636" roughness={0.9} />
+      </mesh>
+
+      {/* Double-Sided Warm Golden Streetlights along the Chennai Highway */}
+      {[-28, -14, 12, 26].map((lz, i) => (
+        <React.Fragment key={i}>
+          <group position={[-5.9, 0, lz]}>
+            <mesh position={[0, 3.2, 0]}>
+              <cylinderGeometry args={[0.1, 0.14, 6.4, 6]} />
+              <meshStandardMaterial color="#334155" metalness={0.6} />
+            </mesh>
+            <mesh position={[0.5, 6.3, 0]}>
+              <sphereGeometry args={[0.26, 8, 8]} />
+              <meshBasicMaterial color="#ffe082" />
+            </mesh>
+          </group>
+          <group position={[5.9, 0, lz]}>
+            <mesh position={[0, 3.2, 0]}>
+              <cylinderGeometry args={[0.1, 0.14, 6.4, 6]} />
+              <meshStandardMaterial color="#334155" metalness={0.6} />
+            </mesh>
+            <mesh position={[-0.5, 6.3, 0]}>
+              <sphereGeometry args={[0.26, 8, 8]} />
+              <meshBasicMaterial color="#ffe082" />
+            </mesh>
+          </group>
+        </React.Fragment>
       ))}
 
       {/* Live Randomized Traffic Cars */}
